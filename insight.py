@@ -132,7 +132,7 @@ def generate_insights(growth_results, business_kpis):
             insights.append({
                 "type": "concentration",
                 "severity": 4,
-                "text": f"Revenue is highly concentrated — top 3 {dim.lower()} account for nearly {top3_share:.1f}% of total revenue."
+                "text": f"Revenue is highly concentrated - top 3 {dim.lower()} account for nearly {top3_share:.1f}% of total revenue."
             })
 
     # --------------------------------------------------
