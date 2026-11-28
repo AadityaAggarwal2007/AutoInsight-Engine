@@ -1,265 +1,82 @@
-📊 Automated Business Analytics & Insight Engine (Python)
-=========================================================
+# AutoInsight Engine
 
-An end-to-end **data-driven analytics engine** that automatically converts raw CSV/Excel data into:
+Give it any sales file (CSV or Excel) and it works out the rest on its own: which column is the date, which is revenue, which ones are categories. Then it calculates the KPIs, finds the trends and the 80/20 drivers, writes the insights in plain English, and exports a PDF dashboard.
 
--   Business KPIs
+No column names are hardcoded and there is nothing to configure.
 
--   Revenue trends & growth analysis
+![Revenue trend](docs/revenue_trend.png)
 
--   Pareto (80/20) insights
+## Try it in 30 seconds
 
--   Executive-ready summaries
+```bash
+pip install -r requirements.txt
+python brain.py sample_data/sample_sales_2025.csv --pdf report.pdf
+```
 
--   Clear "What should I look at next?" guidance
+Leave out the file to be asked for it, and leave out `--pdf` to get an interactive chart menu.
 
-**No hardcoded column names. No fixed schema. No manual configuration.**
+## What it printed for the sample file
 
-This project simulates how **real analytics platforms** (Power BI / Tableau / QuickSight) think internally --- but built entirely in Python.
+The sample is 5,523 synthetic orders from 2025 (made up for the demo, not real data).
 
-* * * * *
-<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/072e06e3-e680-41a6-813f-33b4590ab5e0" />
+```
+--- KEY INSIGHTS ---
+1. Revenue declined for two consecutive periods.
+2. North alone contributes over 34.2% of revenue, indicating potential concentration risk.
+3. Electronics is the leading category, contributing approximately 45.2% of total revenue.
+4. Revenue is highly concentrated - top 3 region account for nearly 85.0% of total revenue.
+5. Top 2 region contribute approximately 60% of total revenue.
 
-<img width="1536" height="940" alt="image" src="https://github.com/user-attachments/assets/298276eb-4ebd-4eb8-b7d0-857064fffc4c" />
+--- WHAT TO LOOK AT NEXT ---
+1. Investigate drivers behind recent revenue decline, particularly by category and region.
+2. Assess dependency risk by evaluating performance of secondary segments or channels.
+```
 
-<img width="1002" height="566" alt="Screenshot 2026-01-07 at 6 12 27 PM" src="https://github.com/user-attachments/assets/bb18b98c-9b1a-4337-bd6a-a3d3b8377b32" />
+The full PDF it made is in [docs/sample_dashboard.pdf](docs/sample_dashboard.pdf).
 
-<img width="1002" height="566" alt="Screenshot 2026-01-07 at 6 12 38 PM" src="https://github.com/user-attachments/assets/2872b1ac-a472-49dc-87b4-7dc4d4c3f5a2" />
+![Pareto by region](docs/pareto.png)
 
-<img width="981" height="323" alt="Screenshot 2026-01-07 at 6 14 35 PM" src="https://github.com/user-attachments/assets/3ca1af83-0ef3-4bc4-b736-c4c22abc308a" />
+## How it works
 
-🚀 Why This Project Is Different
---------------------------------
+```
+CSV / Excel
+   |
+   v
+Sort.py      guesses each column's role (date, ID, number, category) from its name and values
+   |
+   v
+Refine.py    picks the business KPIs: revenue, quantity, profit, and the dimensions worth splitting by
+   |
+   v
+category.py  detects the time grain (daily / weekly / monthly), revenue over time, growth %, Pareto tables
+   |
+   v
+insight.py   turns the numbers into sentences, removes duplicates, keeps the most important few,
+             writes an executive summary and "what to look at next"
+   |
+   v
+Charts.py    revenue trend and Pareto charts, saved to PDF
+```
 
-This engine:
+`brain.py` runs the whole pipeline.
 
--   **Infers meaning from data**
+## Things it handles
 
--   **Decides what matters**
+- Dates stored as text, and ID columns that look like numbers (they are left out of the KPIs)
+- Any column names, for example `Sales`, `Revenue` or `Amount`
+- Choosing a sensible time grain for the length of the data
+- Keeping the output short: only the strongest insights are shown
 
--   **Explains insights like a senior analyst**
+## Tech
 
--   **Controls information overload**
+Python, pandas, NumPy, Matplotlib.
 
-> From raw data → insights → decisions.
+## Ideas for next
 
-* * * * *
+- Ask questions about the data in plain English using an LLM
+- Alerts when a KPI moves sharply
+- A small web UI for uploading a file
 
-🧠 High-Level Architecture
---------------------------
+## Author
 
-`Raw Data (CSV / Excel)
-        ↓
-Phase 1: Ingestion & Validation
-        ↓
-Phase 2: Column Role Inference
-        ↓
-Phase 3:
-  ├─ KPI Refinement
-  ├─ Revenue & Growth Engine
-  ├─ Dimension Analysis (Pareto)
-  ├─ Insight Engine
-  ├─ Insight Curation
-  ├─ Executive Summary
-  └─ Decision Guidance`
-
-* * * * *
-
-📦 Features
------------
-
-### ✅ Smart Column Detection
-
--   Date detection with sanity rules
-
--   Identifier detection (e.g., Product_ID, Order_ID)
-
--   Numeric vs categorical classification
-
--   Automatic exclusion of IDs from KPIs
-
-### ✅ Business KPI Inference
-
--   Revenue
-
--   Quantity
-
--   Profit (if available)
-
--   Business-relevant dimensions only (Tier-1 filtering)
-
-### ✅ Growth & Trend Analysis
-
--   Automatic time-grain detection (Monthly / Weekly / Daily)
-
--   Revenue trends
-
--   Growth percentages
-
--   Volatility detection
-
--   Rebound detection
-
-### ✅ Pareto & Concentration Analysis
-
--   Top contributors by dimension
-
--   Top ~60% revenue drivers
-
--   Concentration risk flags
-
--   Long-tail detection
-
-### ✅ Insight Engine (Human-Readable)
-
-Generates statements like:
-
--   "Revenue declined for three consecutive periods"
-
--   "Technology is the leading category (~36% of revenue)"
-
--   "Top 6 products contribute ~60% of total revenue"
-
-### ✅ Insight Curation (Critical)
-
--   Prevents insight overload
-
--   Removes duplicates
-
--   Prioritizes by severity
-
--   Limits output to cognitive-safe summaries
-
-### ✅ Executive Summary
-
-One paragraph, decision-ready.
-
-### ✅ "What Should I Look At Next?"
-
-Automatically suggests next analytical actions.
-
-### ✅ Visuals
-
--   Revenue trend charts
-
--   Pareto charts for key dimensions
-
-* * * * *
-
-🛠️ Tech Stack
---------------
-
--   **Python**
-
--   **Pandas**
-
--   **NumPy**
-
--   **Matplotlib**
-
-(No external BI tools required)
-
-* * * * *
-
-▶️ How to Run
--------------
-
-### 1️⃣ Install dependencies
-
-`pip install pandas numpy matplotlib`
-
-### 2️⃣ Run the engine
-
-`python brain.py`
-
-### 3️⃣ Provide file path when prompted
-
-Supports:
-
--   `.csv`
-
--   `.xlsx`
-
-* * * * *
-
-📊 Example Output
------------------
-
-### Executive Summary
-
-> Overall, revenue declined for three consecutive periods. Technology is the leading category contributing ~36% of revenue. Consumer segment dominates sales. Revenue is highly concentrated in Standard Class shipping.
-
-### Key Insights
-
--   Revenue decline detected
-
--   Top category & segment identified
-
--   Revenue concentration risk flagged
-
--   Balanced vs skewed mix highlighted
-
-### Next Steps Suggested
-
--   Investigate decline drivers by category & region
-
--   Evaluate dependency risk on dominant segments
-
--   Analyze top products for margin & discounting
-
-* * * * *
-
-🎯 Real-World Use Cases
------------------------
-
--   Exploratory data analysis (EDA)
-
--   Interview portfolio project
-
--   Analytics automation
-
--   Business intelligence prototyping
-
--   Dataset sanity & insight generation
-
-* * * * *
-
-🧠 What This Project Demonstrates
----------------------------------
-
--   Data-driven thinking (no assumptions)
-
--   Analytics engineering mindset
-
--   Business interpretation skills
-
--   Product-level decision design
-
--   Clean modular architecture
-
-This is not a "script".\
-This is a **mini analytics engine**.
-
-* * * * *
-
-🚧 Future Enhancements
-----------------------
-
--   Confidence scoring for insights
-
--   Auto slide-ready text
-
--   KPI anomaly alerts
-
--   Natural-language Q&A
-
--   PDF / report export
-
-* * * * *
-
-👤 Author
----------
-
-Built with a **product-first analytics mindset** --- focused on clarity, relevance, and decision-making.
-
-* * * * *
+Aaditya Aggarwal

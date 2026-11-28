@@ -1,4 +1,7 @@
+import argparse
+import sys
 import pandas as pd
+import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from Sort import col_role
@@ -15,8 +18,9 @@ from Charts import plot_revenue_trend, plot_pareto
 pd.options.display.float_format = '{:,.2f}'.format
 
 #Load file
-def load_data():
-    path = input("\nEnter file path (CSV or Excel): ").strip()
+def load_data(path=None):
+    if not path:
+        path = input("\nEnter file path (CSV or Excel): ").strip()
 
     try:
         if path.lower().endswith(".csv"):
@@ -31,13 +35,23 @@ def load_data():
 
     except Exception as e:
         print(f"\n❌ Failed to load file: {e}")
-        exit()
+        sys.exit(1)
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description="AutoInsight Engine: turn any sales CSV/Excel into KPIs, insights and charts.")
+    p.add_argument("file", nargs="?", help="path to a CSV or Excel file (asked for if left out)")
+    p.add_argument("--pdf", metavar="OUT", help="save the full dashboard to this PDF and skip the chart menu")
+    return p.parse_args()
 
 
 if __name__ == "__main__":
+    args = parse_args()
+    if args.pdf:
+        matplotlib.use("Agg")
 
 #load data
-    df = load_data()
+    df = load_data(args.file)
 
 #Column
     roles = col_role(df)
@@ -103,7 +117,7 @@ if __name__ == "__main__":
     dims = list(results["by_dimension"].keys())
     viewed_any_chart = False
 
-    while True:
+    while not args.pdf:
         print("\n📊 What do you want to view?\n")
         print("1. Revenue Trend")
 
@@ -147,10 +161,13 @@ if __name__ == "__main__":
     # -----------------------------
     # PDF EXPORT (FULL DASHBOARD)
     # -----------------------------
-    save = input("\nDownload full dashboard as PDF?\n1. Yes\n2. No\nChoice: ").strip()
+    out = args.pdf
+    if not out:
+        save = input("\nDownload full dashboard as PDF?\n1. Yes\n2. No\nChoice: ").strip()
+        out = "analytics_dashboard.pdf" if save == "1" else None
 
-    if save == "1":
-        with PdfPages("analytics_dashboard.pdf") as pdf:
+    if out:
+        with PdfPages(out) as pdf:
 
             # Revenue trend
             fig, ax = plt.subplots(figsize=(14, 5))
@@ -176,6 +193,6 @@ if __name__ == "__main__":
                 pdf.savefig(fig)
                 plt.close(fig)
 
-        print("\n📄 analytics_dashboard.pdf saved successfully")
+        print(f"\n📄 {out} saved successfully")
 
     print("\n👋 Session complete. Goodbye.")
